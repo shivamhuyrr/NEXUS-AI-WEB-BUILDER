@@ -67,27 +67,32 @@ async function handleStreamingResponse(response, onUpdate) {
 
       buffer += decoder.decode(value, { stream: true });
       const parts = buffer.split('\n\n');
-      buffer = parts.pop();
+      // The last part may be incomplete; keep it in the buffer
+      buffer = parts.pop() || '';
 
       for (const part of parts) {
         const lines = part.split('\n');
         for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            const data = line.slice(6).trim();
+          const trimmedLine = line.trim();
+          if (trimmedLine.startsWith('data: ')) {
+            const data = trimmedLine.slice(6).trim();
             if (data === '[DONE]') return;
             if (!data) continue;
 
             try {
               const parsedData = JSON.parse(data);
               if (parsedData.error) {
-                 console.error('SSE Error from backend:', parsedData.error);
-                 throw new Error(parsedData.error);
+                console.error('SSE Error from backend:', parsedData.error);
+                throw new Error(parsedData.error);
               }
               onUpdate(parsedData);
             } catch (error) {
-              console.error('Error parsing JSON or handling SSE error:', error, 'Raw Data:', data);
-              if (error.message.includes('Unexpected token')) continue;
-              throw error;
+              // If it's an explicit error from the backend, rethrow it
+              if (error.message && !error.name.includes('SyntaxError') && !error.message.includes('JSON')) {
+                throw error;
+              }
+              // Safely ignore intermediate partial chunk syntax errors while streaming
+              console.warn('Skipping incomplete stream chunk JSON parse error:', error.message);
             }
           }
         }
