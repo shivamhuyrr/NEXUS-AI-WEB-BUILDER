@@ -25,7 +25,7 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.use(express.json());
+app.use(express.json({ limit: '2mb' }));
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -71,7 +71,7 @@ app.post('/api/modify-website', async (req, res) => {
   console.log('Received modify-website request:', req.body);
   const { modificationDescription, currentHtml, currentCss } = req.body;
 
-  if (!modificationDescription || !currentHtml || !currentCss) {
+  if (!modificationDescription || !currentHtml || currentCss === undefined || currentCss === null) {
     console.log('Bad request: Missing required fields');
     return res.status(400).json({ error: 'Modification description, current HTML, and current CSS are required' });
   }

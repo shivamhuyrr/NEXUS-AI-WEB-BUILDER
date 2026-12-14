@@ -19,8 +19,8 @@ function extractPartialCode(content, language) {
         const htmlMatch = content.match(/<html[\s\S]*<\/html>/i) || content.match(/<body[\s\S]*<\/body>/i);
         if (htmlMatch) return htmlMatch[0];
     } else if (language === 'css') {
-        const cssMatch = content.match(/body\s*\{[\s\S]*\}/i);
-        if (cssMatch) return cssMatch[0];
+        const cssMatch = content.match(/((?:@import\s+[^;]+;|(?::root|\*|html|body)\s*\{)[\s\S]*)/i);
+        if (cssMatch) return cssMatch[1];
     }
 
     return '';

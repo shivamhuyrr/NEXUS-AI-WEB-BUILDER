@@ -33,10 +33,13 @@ function openInCodeSandbox(html, css, js = '') {
 
 function prepareHtmlForSandbox(html) {
   if (!html.includes('href="styles.css"')) {
-    return html.replace(
-      '</head>',
-      '<link rel="stylesheet" href="styles.css"></head>'
-    );
+    if (html.includes('</head>')) {
+      return html.replace(
+        '</head>',
+        '<link rel="stylesheet" href="styles.css"></head>'
+      );
+    }
+    return `<link rel="stylesheet" href="styles.css">\n${html}`;
   }
   return html;
 }
@@ -127,7 +130,7 @@ const LiveRenderer = ({ onNavigateHome }) => {
       setError('Please enter a modification description');
       return;
     }
-    if (!htmlCode || !cssCode) {
+    if (!htmlCode) {
       setError('Please generate a website first');
       return;
     }
