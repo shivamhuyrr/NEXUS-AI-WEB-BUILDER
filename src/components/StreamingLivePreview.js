@@ -102,9 +102,6 @@ const StreamingLivePreview = ({ htmlCode, cssCode, isGenerating, generationProgr
           title="Streaming Live Preview"
           style={{ width: '100%', height: '100%', border: 'none', backgroundColor: '#ffffff', display: 'block' }}
         />
-        {isGenerating && (
-          <div className="generating-overlay" style={{ opacity: 0.1, position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10 }}></div>
-        )}
       </div>
       {isGenerating && (
         <AIStepVisualizer isActive={isGenerating} progress={generationProgress} />

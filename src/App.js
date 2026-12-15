@@ -1,149 +1,184 @@
-import React, { useState, useEffect } from 'react';
-import { Sparkles, Code2, Zap, LayoutTemplate, Copy, MonitorPlay, Github, Globe } from 'lucide-react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { Code2, Zap, LayoutTemplate, Copy, ArrowRight, Github, Globe, Terminal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LiveRenderer from './components/LiveRenderer';
 
 const NexusLandingPage = () => {
   const [currentPage, setCurrentPage] = useState('home');
-  const [scrolled, setScrolled] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
   const { t, i18n } = useTranslation();
+
+  const currentLang = (i18n.language || 'en').split('-')[0];
 
   const changeLanguage = (lng) => {
     i18n.changeLanguage(lng);
+    setLangMenuOpen(false);
   };
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const Navigation = () => (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled ? 'bg-dark-900/80 backdrop-blur-xl border-b border-white/5' : 'bg-transparent'
-      }`}>
-      <div className="max-w-7xl mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div
-            className="flex items-center space-x-3 cursor-pointer group"
-            onClick={() => setCurrentPage('home')}
-          >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-600 to-nexus-400 flex items-center justify-center shadow-lg shadow-nexus-500/20 group-hover:scale-105 transition-transform">
-              <Code2 className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
-              {t('app.title')}
-            </span>
+    <nav className="sticky top-0 z-50 bg-zinc-950 border-b border-zinc-800">
+      <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+        <button
+          type="button"
+          className="flex items-center gap-2.5 text-left"
+          onClick={() => setCurrentPage('home')}
+        >
+          <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+            <Code2 className="w-4 h-4 text-zinc-100" />
           </div>
-          <div className="flex items-center space-x-4">
+          <span className="text-base font-semibold tracking-tight text-zinc-100">
+            {t('app.title')}
+          </span>
+        </button>
 
-            {/* Language Switcher */}
-            <div className="relative group">
-              <button className="text-slate-400 hover:text-white transition-colors flex items-center gap-1">
-                <Globe className="w-5 h-5" />
-                <span className="text-sm uppercase">{i18n.language || 'en'}</span>
-              </button>
-              <div className="absolute right-0 mt-2 w-32 bg-dark-800 rounded-xl border border-white/10 shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
-                <button onClick={() => changeLanguage('en')} className={`block w-full text-left px-4 py-2 text-sm hover:bg-nexus-500/20 ${i18n.language === 'en' ? 'text-nexus-400' : 'text-slate-300'}`}>English</button>
-                <button onClick={() => changeLanguage('es')} className={`block w-full text-left px-4 py-2 text-sm hover:bg-nexus-500/20 ${i18n.language === 'es' ? 'text-nexus-400' : 'text-slate-300'}`}>Español</button>
-                <button onClick={() => changeLanguage('hi')} className={`block w-full text-left px-4 py-2 text-sm hover:bg-nexus-500/20 ${i18n.language === 'hi' ? 'text-nexus-400' : 'text-slate-300'}`}>हिंदी (Hindi)</button>
-              </div>
-            </div>
-
-            <a href="https://github.com" target="_blank" rel="noreferrer" className="text-slate-400 hover:text-white transition-colors">
-              <Github className="w-5 h-5" />
-            </a>
+        <div className="flex items-center gap-4">
+          {/* Language Switcher */}
+          <div className="relative">
             <button
-              className="primary-button px-6 py-2.5 rounded-full text-sm flex items-center gap-2"
-              onClick={() => setCurrentPage('builder')}
+              type="button"
+              onClick={() => setLangMenuOpen(prev => !prev)}
+              className="text-zinc-400 hover:text-zinc-100 transition-colors flex items-center gap-1.5 px-2.5 py-1.5 rounded-md hover:bg-zinc-900"
+              aria-expanded={langMenuOpen}
+              aria-label="Select language"
             >
-              <Sparkles className="w-4 h-4" />
-              {t('app.start_building')}
+              <Globe className="w-4 h-4" />
+              <span className="text-xs font-medium uppercase">{currentLang}</span>
             </button>
+            {langMenuOpen && (
+              <div className="absolute right-0 mt-1 w-36 bg-zinc-900 rounded-lg border border-zinc-800 py-1 z-50">
+                <button
+                  type="button"
+                  onClick={() => changeLanguage('en')}
+                  className={`block w-full text-left px-3 py-1.5 text-xs hover:bg-zinc-800 ${currentLang === 'en' ? 'text-zinc-100 font-medium' : 'text-zinc-400'}`}
+                >
+                  English
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeLanguage('es')}
+                  className={`block w-full text-left px-3 py-1.5 text-xs hover:bg-zinc-800 ${currentLang === 'es' ? 'text-zinc-100 font-medium' : 'text-zinc-400'}`}
+                >
+                  Español
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeLanguage('hi')}
+                  className={`block w-full text-left px-3 py-1.5 text-xs hover:bg-zinc-800 ${currentLang === 'hi' ? 'text-zinc-100 font-medium' : 'text-zinc-400'}`}
+                >
+                  हिंदी (Hindi)
+                </button>
+              </div>
+            )}
           </div>
+
+          <a
+            href="https://github.com"
+            target="_blank"
+            rel="noreferrer"
+            className="text-zinc-400 hover:text-zinc-100 transition-colors p-1.5"
+            aria-label="GitHub"
+          >
+            <Github className="w-4 h-4" />
+          </a>
+
+          <button
+            type="button"
+            className="primary-button px-4 py-2 rounded-lg text-sm flex items-center gap-1.5"
+            onClick={() => setCurrentPage('builder')}
+          >
+            {t('app.start_building')}
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
     </nav>
   );
 
-  const HeroSection = () => {
-    return (
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
-        <div className="relative z-10 max-w-7xl mx-auto px-6 py-20 text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 glass-panel rounded-full mb-8"
-          >
-            <Sparkles className="w-4 h-4 text-nexus-400" />
-            <span className="text-sm font-medium text-slate-300">
-              {t('hero.badge')}
-            </span>
-          </motion.div>
+  const HeroSection = () => (
+    <section className="pt-20 pb-16 border-b border-zinc-900">
+      <div className="max-w-6xl mx-auto px-6">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-medium text-zinc-400 mb-6">
+            <Terminal className="w-3.5 h-3.5 text-indigo-400" />
+            <span>{t('hero.badge')}</span>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-5xl sm:text-7xl font-bold mb-6 tracking-tight text-white leading-tight"
-          >
-            {t('hero.title_part_1')} <br />
-            <span className="bg-gradient-to-r from-nexus-400 to-fuchsia-400 bg-clip-text text-transparent">
-              {t('hero.title_part_2')}
-            </span>
-          </motion.h1>
+          <h1 className="text-4xl sm:text-6xl font-semibold tracking-tight text-zinc-100 leading-[1.1] mb-6">
+            {t('hero.title_part_1')}{' '}
+            <span className="text-zinc-400">{t('hero.title_part_2')}</span>
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg md:text-xl text-slate-400 mb-10 max-w-2xl mx-auto"
+          <p
+            className="text-base sm:text-lg text-zinc-400 mb-8 max-w-2xl leading-relaxed"
             spellCheck={false}
           >
             {t('hero.subtitle')}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="flex flex-wrap items-center justify-center gap-4"
-          >
+          <div className="flex flex-wrap items-center gap-3">
             <button
-              className="primary-button text-lg px-8 py-4 rounded-full flex items-center gap-2"
+              type="button"
+              className="primary-button text-sm px-5 py-2.5 rounded-lg flex items-center gap-2"
               onClick={() => setCurrentPage('builder')}
             >
-              {t('hero.open_builder')} <MonitorPlay className="w-5 h-5" />
+              {t('hero.open_builder')}
+              <ArrowRight className="w-4 h-4" />
             </button>
             <button
-              className="glass-button text-lg px-8 py-4 rounded-full text-slate-200 flex items-center gap-2"
-              onClick={() => document.getElementById('features').scrollIntoView()}
+              type="button"
+              className="secondary-button text-sm px-5 py-2.5 rounded-lg"
+              onClick={() => document.getElementById('features')?.scrollIntoView()}
             >
               {t('hero.learn_more')}
             </button>
-          </motion.div>
-
-          {/* Hero Image Mockup */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-            className="mt-20 mx-auto max-w-5xl glass-panel rounded-2xl p-2 relative"
-          >
-            <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-transparent to-transparent z-10 top-1/2"></div>
-            <img
-              src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=2070"
-              alt="Code Editor Mockup"
-              className="rounded-xl w-full object-cover h-[400px] opacity-80"
-            />
-          </motion.div>
+          </div>
         </div>
-      </section>
-    );
-  };
+
+        {/* Clean static workspace preview */}
+        <div className="mt-14 surface-panel rounded-xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-zinc-800 bg-zinc-950">
+            <div className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+              <span className="w-2.5 h-2.5 rounded-full bg-zinc-700" />
+            </div>
+            <span className="text-xs font-mono text-zinc-500">builder.nexus.local</span>
+            <div className="w-10" />
+          </div>
+          <div className="grid md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-zinc-800">
+            <div className="md:col-span-5 p-6 bg-zinc-950/60">
+              <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-3">
+                Prompt
+              </div>
+              <div className="p-3.5 rounded-lg bg-zinc-900 border border-zinc-800 text-sm text-zinc-300 leading-relaxed mb-4">
+                “Create a clean SaaS pricing page with 3 tiers, toggleable billing, and a minimal dark header.”
+              </div>
+              <div className="text-xs font-mono text-zinc-500">
+                Streaming HTML &amp; CSS to live preview...
+              </div>
+            </div>
+            <div className="md:col-span-7 p-6 bg-zinc-900">
+              <div className="text-xs font-mono uppercase tracking-wider text-zinc-500 mb-3">
+                Generated Output
+              </div>
+              <pre className="text-xs font-mono text-zinc-300 overflow-x-auto leading-relaxed">
+{`<section class="pricing-grid">
+  <article class="tier-card">
+    <h3>Starter</h3>
+    <p class="price">$19<span>/mo</span></p>
+  </article>
+  <article class="tier-card featured">
+    <h3>Pro</h3>
+    <p class="price">$49<span>/mo</span></p>
+  </article>
+</section>`}
+              </pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 
   const FeaturesSection = () => {
     const features = [
@@ -165,29 +200,29 @@ const NexusLandingPage = () => {
     ];
 
     return (
-      <section id="features" className="py-24 relative z-10">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-bold mb-4">{t('features.title')}</h2>
-            <p className="text-slate-400 text-lg max-w-2xl mx-auto">{t('features.subtitle')}</p>
+      <section id="features" className="py-20">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="mb-12 max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-zinc-100 mb-3">
+              {t('features.title')}
+            </h2>
+            <p className="text-zinc-400 text-base leading-relaxed">
+              {t('features.subtitle')}
+            </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="grid md:grid-cols-3 gap-6">
             {features.map((item, idx) => (
-              <motion.div
+              <div
                 key={idx}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="glass-panel p-8 rounded-2xl"
+                className="surface-panel p-6 rounded-xl"
               >
-                <div className="w-12 h-12 rounded-xl bg-nexus-500/20 flex items-center justify-center mb-6 border border-nexus-400/30">
-                  <item.icon className="w-6 h-6 text-nexus-400" />
+                <div className="w-9 h-9 rounded-lg bg-zinc-950 border border-zinc-800 flex items-center justify-center mb-5">
+                  <item.icon className="w-4 h-4 text-zinc-300" />
                 </div>
-                <h3 className="text-xl font-bold mb-3">{item.title}</h3>
-                <p className="text-slate-400 leading-relaxed">{item.description}</p>
-              </motion.div>
+                <h3 className="text-base font-semibold text-zinc-100 mb-2">{item.title}</h3>
+                <p className="text-sm text-zinc-400 leading-relaxed">{item.description}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -197,8 +232,6 @@ const NexusLandingPage = () => {
 
   return (
     <div className="app-container">
-      <div className="bg-mesh"></div>
-
       {currentPage === 'home' ? (
         <>
           <Navigation />
@@ -206,7 +239,7 @@ const NexusLandingPage = () => {
             <HeroSection />
             <FeaturesSection />
           </main>
-          <footer className="py-8 text-center text-slate-500 border-t border-white/5 relative z-10 glass-panel">
+          <footer className="py-8 text-center text-sm text-zinc-500 border-t border-zinc-900">
             <p>{t('footer.text', { year: new Date().getFullYear() })}</p>
           </footer>
         </>

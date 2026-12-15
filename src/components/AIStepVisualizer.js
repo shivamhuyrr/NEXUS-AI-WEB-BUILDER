@@ -33,7 +33,7 @@ const steps = [
       'Selecting typography for readability and style',
       'Creating visual hierarchy through spacing and size',
       'Designing UI components with consistent styling',
-      'Adding subtle animations and transitions'
+      'Adding subtle transitions and states'
     ]
   },
   {
@@ -50,122 +50,108 @@ const steps = [
 ];
 
 /**
- * A standalone step visualizer component that shows AI thinking process steps
+ * Displays the current AI generation stage and progress.
  */
 const AIStepVisualizer = ({ isActive = false, progress = 0 }) => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [completedSteps, setCompletedSteps] = useState([]);
-  const [activeInsight, setActiveInsight] = useState('');
-  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [activeInsight, setActiveInsight] = useState(steps[0].insights[0]);
   const timerRef = useRef(null);
   const insightTimerRef = useRef(null);
-  
-  // Force advancement through steps with a timer - guarantees progress
+
+  // Reset state whenever a new generation starts or stops
+  useEffect(() => {
+    if (!isActive) {
+      setCurrentStepIndex(0);
+      setCompletedSteps([]);
+      setActiveInsight(steps[0].insights[0]);
+    }
+  }, [isActive]);
+
+  // Fallback timer so steps advance even if progress updates slowly
   useEffect(() => {
     if (!isActive) return;
-    
-    // Clear any existing timers
+
     if (timerRef.current) clearInterval(timerRef.current);
-    
-    // Force advancement through steps every few seconds
+
     timerRef.current = setInterval(() => {
-      const totalSteps = steps.length;
-      
-      // Advance to next step if not at the end
-      if (currentStepIndex < totalSteps - 1) {
-        setIsTransitioning(true);
-        
-        setTimeout(() => {
-          setCompletedSteps(prev => [...prev, currentStepIndex]);
-          setCurrentStepIndex(prev => prev + 1);
-          setIsTransitioning(false);
-        }, 500);
-      }
-    }, 8000); // Force advance every 8 seconds
-    
+      setCurrentStepIndex(prev => {
+        if (prev >= steps.length - 1) return prev;
+        setCompletedSteps(done => (done.includes(prev) ? done : [...done, prev]));
+        return prev + 1;
+      });
+    }, 8000);
+
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isActive, currentStepIndex]);
-  
-  // Also advance steps based on progress
+  }, [isActive]);
+
+  // Advance steps based on progress
   useEffect(() => {
     if (!isActive) return;
-    
+
     const totalSteps = steps.length;
     const stepSize = 100 / totalSteps;
     const targetStepIndex = Math.min(
-      Math.floor(Math.max(1, progress) / stepSize), 
+      Math.floor(Math.max(1, progress) / stepSize),
       totalSteps - 1
     );
-    
-    console.log(`Progress: ${progress}%, Step Size: ${stepSize}, Target: ${targetStepIndex}, Current: ${currentStepIndex}`);
-    
-    // Only advance forward, never go back
-    if (targetStepIndex > currentStepIndex && !isTransitioning) {
-      setIsTransitioning(true);
-      
-      setTimeout(() => {
-        setCompletedSteps(prev => [...prev, currentStepIndex]);
-        setCurrentStepIndex(targetStepIndex);
-        setIsTransitioning(false);
-      }, 500);
+
+    if (targetStepIndex > currentStepIndex) {
+      setCompletedSteps(prev => {
+        const next = new Set(prev);
+        for (let i = 0; i < targetStepIndex; i += 1) {
+          next.add(i);
+        }
+        return Array.from(next);
+      });
+      setCurrentStepIndex(targetStepIndex);
     }
-    
-    // When progress is complete, mark all steps as done
+
     if (progress >= 99) {
-      const allSteps = Array.from({ length: totalSteps }, (_, i) => i);
-      setCompletedSteps(allSteps);
+      setCompletedSteps(Array.from({ length: totalSteps }, (_, i) => i));
       setCurrentStepIndex(totalSteps - 1);
     }
-  }, [isActive, progress, currentStepIndex, isTransitioning]);
-  
+  }, [isActive, progress, currentStepIndex]);
+
   // Cycle through insights for the current step
   useEffect(() => {
-    if (!isActive || isTransitioning) return;
-    
+    if (!isActive) return;
+
     const currentInsights = steps[currentStepIndex]?.insights || [];
     if (currentInsights.length === 0) return;
-    
-    // Set initial insight
-    if (!activeInsight) {
-      setActiveInsight(currentInsights[0]);
-    }
-    
-    // Clear previous timer
+
+    setActiveInsight(currentInsights[0]);
+
     if (insightTimerRef.current) clearInterval(insightTimerRef.current);
-    
-    // Cycle through insights
+
     insightTimerRef.current = setInterval(() => {
       setActiveInsight(prev => {
-        const currentIndex = currentInsights.indexOf(prev);
-        if (currentIndex === -1 || currentIndex === currentInsights.length - 1) {
+        const idx = currentInsights.indexOf(prev);
+        if (idx === -1 || idx === currentInsights.length - 1) {
           return currentInsights[0];
-        } else {
-          return currentInsights[currentIndex + 1];
         }
+        return currentInsights[idx + 1];
       });
     }, 3000);
-    
+
     return () => {
       if (insightTimerRef.current) clearInterval(insightTimerRef.current);
     };
-  }, [isActive, currentStepIndex, isTransitioning, activeInsight]);
-  
-  // Don't render anything if not active
+  }, [isActive, currentStepIndex]);
+
   if (!isActive) return null;
-  
+
   return (
     <div className="ai-visualizer-overlay">
       <div className="ai-visualizer-container">
-        {/* Progress Steps */}
         <div className="visualizer-progress">
           <div className="visualizer-steps">
             {steps.map((step, index) => (
-              <div 
+              <div
                 key={step.id}
-                className={`visualizer-step ${index === currentStepIndex ? 'active' : ''} 
-                          ${completedSteps.includes(index) ? 'completed' : ''}`}
+                className={`visualizer-step ${index === currentStepIndex ? 'active' : ''} ${completedSteps.includes(index) ? 'completed' : ''}`}
               >
                 <div className="step-indicator">
                   {completedSteps.includes(index) ? (
@@ -180,24 +166,8 @@ const AIStepVisualizer = ({ isActive = false, progress = 0 }) => {
             ))}
           </div>
         </div>
-        
-        {/* Completed Steps Pills */}
-        {completedSteps.length > 0 && (
-          <div className="completed-pills">
-            {completedSteps.map(stepIndex => {
-              const step = steps[stepIndex];
-              return (
-                <div key={step.id} className="completed-pill">
-                  <CheckCircle size={14} className="check-icon" />
-                  <span>{step.title}</span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-        
-        {/* Current Step Panel */}
-        <div className={`step-panel ${isTransitioning ? 'fade-out' : 'fade-in'}`}>
+
+        <div className="step-panel">
           <div className="panel-content">
             <div className="step-number">
               <span>{currentStepIndex + 1}</span>
@@ -205,7 +175,7 @@ const AIStepVisualizer = ({ isActive = false, progress = 0 }) => {
             <div className="step-content">
               <h3>{steps[currentStepIndex]?.title}</h3>
               <p className="step-desc">{steps[currentStepIndex]?.description}</p>
-              
+
               <div className="insight-box">
                 <ArrowRight size={12} className="insight-arrow" />
                 <p className="insight-text">{activeInsight}</p>
@@ -213,8 +183,7 @@ const AIStepVisualizer = ({ isActive = false, progress = 0 }) => {
             </div>
           </div>
         </div>
-        
-        {/* Progress Indicator */}
+
         <div className="progress-indicator">
           <span className="progress-text">{Math.round(progress)}% complete</span>
         </div>
@@ -223,4 +192,4 @@ const AIStepVisualizer = ({ isActive = false, progress = 0 }) => {
   );
 };
 
-export default AIStepVisualizer; 
+export default AIStepVisualizer;

@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Code, Sparkles, Edit3, Eye, Loader2, ChevronRight, Terminal, Code2 } from 'lucide-react';
 import StreamingLivePreview from './StreamingLivePreview';
 import { generateWebsite, modifyWebsite } from '../services/aiService';
@@ -53,6 +53,13 @@ const LiveRenderer = ({ onNavigateHome }) => {
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState(null);
   const [generationProgress, setGenerationProgress] = useState(0);
+  const streamEndTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (streamEndTimerRef.current) clearTimeout(streamEndTimerRef.current);
+    };
+  }, []);
 
   // Simulated progress calculator
   useEffect(() => {
@@ -119,9 +126,10 @@ const LiveRenderer = ({ onNavigateHome }) => {
       console.error('Error generating website:', err);
     } finally {
       setIsLoading(false);
-      setTimeout(() => {
+      if (streamEndTimerRef.current) clearTimeout(streamEndTimerRef.current);
+      streamEndTimerRef.current = setTimeout(() => {
         setIsStreaming(false);
-      }, 1000); // Add a small delay to complete the animation
+      }, 1000);
     }
   }, [userInput]);
 
@@ -148,9 +156,10 @@ const LiveRenderer = ({ onNavigateHome }) => {
       console.error('Error modifying website:', err);
     } finally {
       setIsLoading(false);
-      setTimeout(() => {
+      if (streamEndTimerRef.current) clearTimeout(streamEndTimerRef.current);
+      streamEndTimerRef.current = setTimeout(() => {
         setIsStreaming(false);
-      }, 1000); // Add a small delay to complete the animation
+      }, 1000);
     }
   }, [modifyInput, htmlCode, cssCode]);
 
@@ -161,12 +170,12 @@ const LiveRenderer = ({ onNavigateHome }) => {
         <div className="nav-content">
           <button
             onClick={onNavigateHome}
-            className="logo-button group"
+            className="logo-button"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-nexus-600 to-nexus-400 flex items-center justify-center shadow-lg shadow-nexus-500/20 group-hover:scale-105 transition-transform">
-              <Code2 className="w-5 h-5 text-white" />
+            <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+              <Code2 className="w-4 h-4 text-zinc-100" />
             </div>
-            <span className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-white to-slate-400">
+            <span className="text-base font-semibold tracking-tight text-zinc-100">
               Nexus AI
             </span>
           </button>
@@ -300,14 +309,12 @@ const LiveRenderer = ({ onNavigateHome }) => {
           </div>
 
           <div className="preview-window">
-            {(htmlCode || isStreaming) && (
-              <StreamingLivePreview
-                htmlCode={htmlCode}
-                cssCode={cssCode}
-                isGenerating={isStreaming}
-                generationProgress={generationProgress}
-              />
-            )}
+            <StreamingLivePreview
+              htmlCode={htmlCode}
+              cssCode={cssCode}
+              isGenerating={isStreaming}
+              generationProgress={generationProgress}
+            />
           </div>
 
           {htmlCode && !isStreaming && (
