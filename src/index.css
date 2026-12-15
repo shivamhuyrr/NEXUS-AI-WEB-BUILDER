@@ -2,14 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg-primary: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f4f4f5;
+  --border-color: #e4e4e7;
+  --border-hover: #d4d4d8;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --btn-primary-bg: #18181b;
+  --btn-primary-hover: #27272a;
+  --btn-primary-text: #fafafa;
+  --btn-secondary-bg: #ffffff;
+  --btn-secondary-hover: #f4f4f5;
+  --accent-color: #4f46e5;
+}
+
+html.dark {
+  --bg-primary: #09090b;
+  --bg-surface: #111113;
+  --bg-elevated: #18181b;
+  --border-color: #27272a;
+  --border-hover: #3f3f46;
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --btn-primary-bg: #f4f4f5;
+  --btn-primary-hover: #e4e4e7;
+  --btn-primary-text: #09090b;
+  --btn-secondary-bg: #18181b;
+  --btn-secondary-hover: #27272a;
+  --accent-color: #6366f1;
+}
+
 @layer base {
   body {
-    @apply bg-zinc-950 text-zinc-100 antialiased selection:bg-indigo-500/30 selection:text-indigo-200;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    @apply antialiased selection:bg-indigo-500/20 selection:text-indigo-500;
     margin: 0;
     padding: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-      'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-      sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Inter', sans-serif;
+    letter-spacing: -0.025em;
   }
 
   html {
@@ -22,29 +62,87 @@
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    @apply bg-zinc-950;
+    background: var(--bg-primary);
   }
   ::-webkit-scrollbar-thumb {
-    @apply bg-zinc-800 rounded-full;
+    background: var(--border-color);
+    border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    @apply bg-zinc-700;
+    background: var(--border-hover);
   }
 }
 
 @layer components {
   .surface-panel {
-    @apply bg-zinc-900 border border-zinc-800;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
   }
 
   .secondary-button {
-    @apply bg-zinc-900 border border-zinc-800 text-zinc-200 font-medium
-           hover:bg-zinc-800 hover:border-zinc-700 transition-colors duration-150;
+    background-color: var(--btn-secondary-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    @apply font-medium cursor-pointer transition-all duration-200;
+  }
+
+  .secondary-button:hover:not(:disabled) {
+    background-color: var(--btn-secondary-hover);
+    border-color: var(--border-hover);
+    transform: translateY(-1px);
+  }
+
+  .secondary-button:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
   }
 
   .primary-button {
-    @apply bg-zinc-100 text-zinc-950 font-medium
-           hover:bg-zinc-200 transition-colors duration-150;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    @apply font-medium cursor-pointer transition-all duration-200;
+  }
+
+  .primary-button:hover:not(:disabled) {
+    background-color: var(--btn-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  .primary-button:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .interactive-btn {
+    @apply cursor-pointer transition-all duration-200;
+  }
+
+  .interactive-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .interactive-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* Scroll-down reveal animation */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
@@ -65,7 +163,9 @@
   flex-direction: column;
   min-height: 100vh;
   position: relative;
-  background-color: #09090b;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .main-content {
