@@ -151,7 +151,7 @@ const Navigation = ({
 };
 
 const HeroSection = ({ t, onOpenBuilder }) => (
-  <section className="pt-16 pb-16 border-b border-zinc-200 dark:border-zinc-900">
+  <section className="pt-20 pb-24 border-b border-zinc-200 dark:border-zinc-900 min-h-[calc(100vh-4rem)] flex flex-col justify-center">
     <div className="max-w-6xl mx-auto px-6">
       <div className="max-w-3xl">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-6">
@@ -232,6 +232,17 @@ const HeroSection = ({ t, onOpenBuilder }) => (
             </pre>
           </div>
         </div>
+      </div>
+      {/* Scroll down cue */}
+      <div className="mt-10 flex justify-center">
+        <button
+          type="button"
+          onClick={() => document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' })}
+          className="interactive-btn inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-200"
+        >
+          <span>Scroll down</span>
+          <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+        </button>
       </div>
     </div>
   </section>
@@ -346,7 +357,7 @@ const NexusLandingContent = () => {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -10px 0px' }
+      { threshold: 0.2, rootMargin: '0px 0px -40px 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
